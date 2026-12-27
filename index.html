@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Retour au Japon</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#E7DDCB">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icones/icone-192.png">
+<link rel="apple-touch-icon" href="icones/icone-192.png">
+<style>
+@font-face{font-family:Porte;src:url(icones/porte-titre.woff2) format("woff2");font-weight:800}
+@font-face{font-family:Porte;src:url(icones/porte-texte.woff2) format("woff2");font-weight:500}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;min-height:100dvh;display:grid;place-items:center;padding:max(24px,env(safe-area-inset-top)) 20px max(24px,env(safe-area-inset-bottom));background:#E7DDCB;color:#1F1A17;font:500 16px/1.5 Porte,"Zen Kaku Gothic New",sans-serif}
+main{width:100%;max-width:400px;background:#FBF7EF;border:2px solid #1F1A17;box-shadow:0 6px 0 #1F1A17}
+.haut{display:flex;align-items:center;gap:16px;background:#24335E;color:#FBF7EF;padding:18px 20px}
+.haut img{width:76px;height:76px;flex:none}.haut b{display:block;font-weight:800;font-size:34px;line-height:1}
+h1{font:800 26px/1.15 Porte,serif;margin:4px 0 0}
+.voie{height:8px;background:repeating-linear-gradient(90deg,#1F1A17 0 10px,#E0B04F 10px 20px)}
+form,#route,#souci{padding:22px 20px 24px}p{margin:0 0 16px}
+label{display:block;font-weight:800;font-size:18px;margin-bottom:6px}
+input[type=password],input[type=text]{width:100%;min-height:52px;border:2px solid #1F1A17;border-radius:0;background:#fff;color:inherit;padding:10px 12px;font:500 18px/1.3 Porte,sans-serif}
+:focus-visible{outline:3px solid #B8892E;outline-offset:2px}
+.voir{display:flex;align-items:center;gap:10px;min-height:48px;font:500 16px/1.3 Porte,sans-serif;margin:4px 0 12px}.voir input{width:22px;height:22px;accent-color:#24335E;margin:0}
+button{width:100%;min-height:56px;border:2px solid #1F1A17;background:#C8382A;color:#fff;font:800 19px/1.2 Porte,serif;box-shadow:0 4px 0 #1F1A17;cursor:pointer}
+button:active{transform:translateY(4px);box-shadow:none}button:disabled{opacity:.55}
+.non{color:#A92C20;font-weight:800;margin:14px 0 0}.non:empty{display:none}
+.rail{height:12px;border:2px solid #1F1A17;background:#fff;margin:4px 0 12px}.rail i{display:block;height:100%;width:0;background:#C8382A}
+.petit{font-size:14px;color:#5E554C;margin:16px 0 0}
+</style>
+</head>
+<body>
+<main>
+  <div class="haut"><img src="icones/icone-192.png" alt=""><div><b lang="ja">改札</b><h1>Retour au Japon</h1></div></div>
+  <div class="voie"></div>
+  <form id="porte" hidden>
+    <input type="text" name="username" autocomplete="username" value="Retour au Japon" hidden>
+    <label for="code">Ton code</label>
+    <input id="code" type="password" autocomplete="current-password" autocapitalize="none" spellcheck="false" required>
+    <label class="voir"><input type="checkbox" id="voir">Voir ce que je tape</label>
+    <button id="ok">Passer le portillon</button>
+    <p class="non" role="alert" id="non"></p>
+    <p class="petit">Une seule fois sur cet appareil. Les accents et les majuscules ne comptent pas.</p>
+  </form>
+  <div id="route" hidden><p id="ou">Je charge tes bagages…</p><div class="rail"><i id="barre"></i></div><p class="petit" style="margin:0">Ensuite, l'appli s'ouvre même sans internet.</p></div>
+  <div id="souci" hidden><p id="quoi"></p><button type="button" onclick="location.reload()">Réessayer</button></div>
+</main>
+<script src="coffre.js"></script>
+<script>
+const $ = i => document.getElementById(i), montre = q => ['porte', 'route', 'souci'].forEach(i => $(i).hidden = i !== q);
+const souci = t => { $('quoi').textContent = t; montre('souci') };
+async function entrer(moi, ix) {
+  montre('route'); if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => { });
+  await COFFRE.installer(moi, ix, p => { $('barre').style.width = Math.round(p * 100) + '%'; if (p === 1) $('ou').textContent = 'Je range tout à sa place…' });
+  location.replace('./');
+}
+const parAppareil = !!(navigator.serviceWorker && navigator.serviceWorker.controller);
+(async () => {
+  if (!('serviceWorker' in navigator) || !window.crypto.subtle || !window.caches) return souci('Ce navigateur ne peut pas ouvrir l\'appli. Prends Chrome, sans navigation privée.');
+  try {
+    await navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }); await navigator.serviceWorker.ready;
+    const moi = await COFFRE.garde();
+    /* Appli rangée mais porte affichée : rechargement forcé (on y retourne), ou copie abîmée si la page venait déjà de l'appareil (on la refait) */
+    if (moi && await COFFRE.installe()) { if (!parAppareil) return location.replace('./'); await COFFRE.oublier() }
+    const ix = await COFFRE.sommaire(); if (moi) return await entrer(moi, ix);
+    montre('porte'); $('voir').onchange = e => $('code').type = e.target.checked ? 'text' : 'password';
+    $('porte').onsubmit = async e => {
+      e.preventDefault(); $('non').textContent = ''; $('ok').disabled = true; $('ok').textContent = 'Je vérifie…';
+      try { const m = await COFFRE.ouvrir($('code').value, ix); if (m) return await entrer(m, ix); $('non').textContent = 'Ce code n\'ouvre pas le portillon. Vérifie ce que tu as tapé.' }
+      catch (x) { console.error(x); return souci('Le chargement s\'est arrêté. Vérifie ta connexion, puis réessaie : le code est déjà retenu.') }
+      $('ok').disabled = false; $('ok').textContent = 'Passer le portillon'; $('code').focus();
+    };
+  } catch (x) { console.error(x); souci('Impossible de joindre la gare. Vérifie ta connexion internet.') }
+})();
+</script>
+</body>
+</html>

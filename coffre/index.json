@@ -1,0 +1,28 @@
+{
+ "version": 1798335045,
+ "sel": "kDQNSa5Bd4LRIlH6uCbbaQ==",
+ "tours": 600000,
+ "cle": "i8htYteM4YTNjnG2cb1FHzZ3878AmyzzdzRWd/79ayb1nOlswvZW/PW0i5XF/0gbiPf584EhlXl6FdCb",
+ "paquets": [
+  {
+   "nom": "code",
+   "id": "cb86d0dff7c320f3ab16",
+   "taille": 512072
+  },
+  {
+   "nom": "polices",
+   "id": "fa98d426a0ede394d6b3",
+   "taille": 1902943
+  },
+  {
+   "nom": "images",
+   "id": "d8e828913ea0a3a7db3b",
+   "taille": 3370504
+  },
+  {
+   "nom": "sons",
+   "id": "7f08b3e33ee2bd930830",
+   "taille": 3816002
+  }
+ ]
+}
